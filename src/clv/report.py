@@ -197,10 +197,12 @@ def compute_all(df: pd.DataFrame) -> dict:
 # ---------------------------------------------------------------------------
 
 def _fmt(x, dp=4):
-    if x is None:
+    if x is None or x is pd.NA:
         return ""
     if isinstance(x, str):
         return x
+    if isinstance(x, (bool, np.bool_)):
+        return str(bool(x))
     if isinstance(x, (int, np.integer)):
         return str(int(x))
     if isinstance(x, float):

@@ -59,6 +59,9 @@ def _load_season(season: str) -> pd.DataFrame:
     out["fthg"] = raw["FTHG"].astype(int)
     out["ftag"] = raw["FTAG"].astype(int)
     out["ftr"] = raw["FTR"]
+    # Shots on target (v2 edge hunt): verified 0 nulls in all 14 seasons.
+    out["sot_h"] = raw["HST"].astype(float)
+    out["sot_a"] = raw["AST"].astype(float)
 
     for tidy, (new_col, old_col) in _ODDS_MAP.items():
         if new_col in raw.columns:
@@ -105,6 +108,7 @@ def load_matches() -> pd.DataFrame:
         assert n == 0, f"{col} has {n} nulls after normalization -- schema drift, HALT"
 
     assert df["ftr"].isin(["H", "D", "A"]).all(), "unexpected FTR values"
+    assert df[["sot_h", "sot_a"]].notna().all().all(), "HST/AST nulls -- schema drift, HALT"
 
     # Pinnacle incompleteness must be confined to 2526 from 2026-01-01 onwards.
     incomplete = df[~df["pinnacle_complete"]]

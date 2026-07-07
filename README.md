@@ -61,6 +61,28 @@ separately in RESULTS.md and is never mixed with CLV.
 close (−2.2% close_EV) — the harness's calibration and known-effect baselines
 pass, so that null is a measurement, not a malfunction.**
 
+## Edge hunt (v2)
+
+A pre-registered follow-up hunt (`python -m clv.hunt`, results in
+[HUNT.md](HUNT.md)) extended the search with a dev/eval split at 2017-08-01:
+hyperparameters chosen on the development window only, verdicts taken only
+from the frozen evaluation window.
+
+- **Model ladder:** venue-split strengths and a shots-on-target proxy both
+  *worsen* dev log-loss; blending the model with the de-vigged Pinnacle early
+  price selects **λ = 1.0 — the pure market**. This model family contains no
+  information the market price doesn't already carry.
+- **Structural probes:** all 15 selection × odds-band drift cells are negative
+  on the dev window — no favourite–longshot exploit at the early price; zero
+  hypotheses even reached the eval stage.
+- **Exchange probe:** backing at Betfair Exchange prices shows +0.4% close_EV
+  vs the Pinnacle close **only gross of commission**; at the minimum real
+  commission (2%) it is −1.0%. A structural fact about vig-free exchange
+  prices, not a bettable edge.
+
+**Verdict: no actionable edge.** The instrument works; nothing tested clears
+it net of friction.
+
 ## Reading further
 
 - [METHODOLOGY.md](METHODOLOGY.md) — exact formulas, baseline specs, the
