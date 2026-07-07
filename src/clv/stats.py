@@ -1,0 +1,78 @@
+"""Statistical treatment (spec section 7): bootstrap CIs, LOSO jackknife,
+required-n heuristic, multiclass log-loss.
+
+All bootstraps are percentile bootstraps of the mean with B=10,000 and a
+fixed seed (42) for byte-identical reruns.
+"""
+
+import numpy as np
+import pandas as pd
+
+from clv import N_BOOTSTRAP, SEED
+
+MIN_N_FOR_CI = 30
+_CHUNK = 1_000
+
+
+def bootstrap_mean_ci(values, clusters=None, n_boot=N_BOOTSTRAP, seed=SEED):
+    """95% percentile-bootstrap CI of the mean.
+
+    With ``clusters=None`` rows are resampled iid. Otherwise whole clusters
+    are resampled with replacement (the resampled mean is computed from
+    per-cluster sums and counts, which is exact for the mean and fast).
+    """
+    values = np.asarray(values, dtype=float)
+    n = len(values)
+    if clusters is None:
+        labels = np.arange(n)
+    else:
+        labels = pd.factorize(np.asarray(clusters))[0]
+    n_clusters = int(labels.max()) + 1
+    sums = np.bincount(labels, weights=values)
+    counts = np.bincount(labels).astype(float)
+
+    rng = np.random.default_rng(seed)
+    means = np.empty(n_boot)
+    pos = 0
+    while pos < n_boot:
+        m = min(_CHUNK, n_boot - pos)
+        draw = rng.integers(0, n_clusters, size=(m, n_clusters))
+        means[pos : pos + m] = sums[draw].sum(axis=1) / counts[draw].sum(axis=1)
+        pos += m
+    return float(np.percentile(means, 2.5)), float(np.percentile(means, 97.5))
+
+
+def loso_jackknife(values, seasons):
+    """Leave-one-season-out stability read.
+
+    Returns (per_season_means, loo_min, loo_max): per-season means of the
+    metric, and the min/max of the mean recomputed with each season excluded.
+    """
+    values = np.asarray(values, dtype=float)
+    seasons = np.asarray(seasons)
+    total_sum, total_n = values.sum(), len(values)
+
+    per_season = {}
+    loo = {}
+    for s in sorted(set(seasons)):
+        mask = seasons == s
+        s_sum, s_n = values[mask].sum(), int(mask.sum())
+        per_season[s] = s_sum / s_n
+        if total_n > s_n:
+            loo[s] = (total_sum - s_sum) / (total_n - s_n)
+    if not loo:
+        return per_season, float("nan"), float("nan")
+    return per_season, min(loo.values()), max(loo.values())
+
+
+def required_n(edge: float) -> float:
+    """~80%-power sample-size heuristic for a mean edge of size |edge|."""
+    if edge == 0 or not np.isfinite(edge):
+        return float("inf")
+    return (1.4 / abs(edge)) ** 2
+
+
+def log_loss(probs: np.ndarray, outcome_idx: np.ndarray) -> float:
+    """Multiclass log-loss; probs is (n, 3) for H/D/A, outcome_idx in {0,1,2}."""
+    p = np.clip(np.asarray(probs, dtype=float), 1e-15, 1.0)
+    return float(-np.mean(np.log(p[np.arange(len(outcome_idx)), outcome_idx])))
