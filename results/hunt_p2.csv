@@ -1,0 +1,13 @@
+label,theta,commission,n_bets,flag,close_ev_mean,close_ev_ci_iid_lo,close_ev_ci_iid_hi,close_ev_ci_week_lo,close_ev_ci_week_hi,close_ev_loso_min,close_ev_loso_max,required_n,n_verdict,verdict_edge
+"P2 back all @ BFE, c=0",,0.0,1770,,0.0038,0.0009,0.0068,0.0008,0.0069,0.0032,0.0049,136770,insufficient to confirm an edge of the observed size,EDGE CANDIDATE gross-only (not executable; dies at c>=0.02)
+"P2 back H @ BFE, c=0",,0.0,590,,-0.0094,-0.0152,-0.0034,-0.0151,-0.0033,-0.0198,-0.0036,22257,insufficient to confirm an edge of the observed size,no
+"P2 back D @ BFE, c=0",,0.0,590,,0.0114,0.0065,0.0163,0.0062,0.0165,0.0105,0.0129,15191,insufficient to confirm an edge of the observed size,EDGE CANDIDATE gross-only (not executable; dies at c>=0.02)
+"P2 back A @ BFE, c=0",,0.0,590,,0.0094,0.0015,0.0174,0.0014,0.0172,0.0026,0.0217,22268,insufficient to confirm an edge of the observed size,EDGE CANDIDATE gross-only (not executable; dies at c>=0.02)
+"P2 back all @ BFE, c=0.02",,0.02,1770,,-0.0096,-0.0125,-0.0066,-0.0126,-0.0065,-0.0102,-0.0085,21164,insufficient to confirm an edge of the observed size,no
+"P2 back H @ BFE, c=0.02",,0.02,590,,-0.0203,-0.0261,-0.0146,-0.026,-0.0143,-0.0308,-0.0146,4735,insufficient to confirm an edge of the observed size,no
+"P2 back D @ BFE, c=0.02",,0.02,590,,-0.0041,-0.0088,0.0008,-0.0091,0.001,-0.005,-0.0024,117653,insufficient to confirm an edge of the observed size,no
+"P2 back A @ BFE, c=0.02",,0.02,590,,-0.0044,-0.0121,0.0034,-0.0123,0.0033,-0.0111,0.0076,99368,insufficient to confirm an edge of the observed size,no
+"P2 back all @ BFE, c=0.06",,0.06,1770,,-0.0364,-0.0392,-0.0336,-0.0393,-0.0335,-0.037,-0.0354,1476,sufficient to confirm an edge of the observed size,no
+"P2 back H @ BFE, c=0.06",,0.06,590,,-0.0423,-0.0478,-0.0367,-0.0479,-0.0363,-0.0528,-0.0365,1097,insufficient to confirm an edge of the observed size,no
+"P2 back D @ BFE, c=0.06",,0.06,590,,-0.035,-0.0395,-0.0303,-0.0398,-0.03,-0.0361,-0.0328,1604,insufficient to confirm an edge of the observed size,no
+"P2 back A @ BFE, c=0.06",,0.06,590,,-0.0321,-0.0395,-0.0247,-0.0396,-0.0246,-0.0384,-0.0206,1904,insufficient to confirm an edge of the observed size,no

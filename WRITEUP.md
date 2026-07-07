@@ -31,3 +31,15 @@ tables; one league, one market; and Pinnacle left the dataset in January
 
 A null result from an honest instrument beats a positive result from a leaky
 one. The harness, gates and full tables are in the repo.
+
+**Postscript — the edge hunt.** I then went hunting properly, with a
+pre-registered protocol: hyperparameters chosen on 2013–2017 data only,
+verdicts taken only from the frozen 2017–2026 window. Venue-split team
+strengths made the model worse. Shots-on-target made it worse. Blending the
+model with the market found its optimum at 100% market — the model adds
+literally nothing the Pinnacle early price doesn't know. All fifteen
+odds-band drift probes came up negative, and the one shiny number (backing
+everything at exchange prices beats the Pinnacle close by +0.4%) exists only
+at zero commission — at the real minimum of 2% it's −1.0%. No actionable
+edge. That's the finding, and I trust it precisely because this instrument
+was built to be unable to lie to me.
