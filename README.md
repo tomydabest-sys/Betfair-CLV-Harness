@@ -146,9 +146,20 @@ winning region.
 ## Repository layout
 
 ```
-src/clv/          download, load, devig, metrics, baselines, stats, report, run, verify
-tests/            pytest suite incl. the no-lookahead gate (G6)
-data/raw/         downloaded CSVs (gitignored; rebuilt by clv.download)
-results/          generated CSV tables (committed)
-RESULTS.md        generated report (committed)
+src/clv/               download, load, devig, metrics, baselines, models, stats,
+                       report, run, verify, hunt (v2),
+                       markets, markets_hunt, shin_compare, drift_regression (v3)
+tests/                 pytest suite incl. the no-lookahead gates (G6/HG3/MG5)
+data/raw/              downloaded CSVs (gitignored; rebuilt by clv.download)
+results/               generated CSV tables (committed)
+RESULTS.md             generated v1 report (committed)
+HUNT.md                generated v2 edge-hunt report
+MARKETS_EXTENSION.md   generated v3 O/U 2.5 + Asian handicap report
+SHIN_P1.md             generated v3 Shin-vs-multiplicative comparison
+DRIFT_REGRESSION.md    generated v3 continuous drift regression
+PROPOSALS.md           ranked candidate extensions (hypotheses only, none executed)
 ```
+
+Every generated report is produced by its own `python -m clv.<module>`
+command, checks byte-identical output across two consecutive in-process
+runs, and is never hand-edited.
