@@ -108,6 +108,19 @@ and AH probabilities are conditional on the bet being decided.
 
 **Verdict: no actionable edge in either market.**
 
+## Shin de-vig benchmark (v3)
+
+METHODOLOGY limitation 2 flagged that multiplicative de-vig doesn't correct
+favourite–longshot bias. `python -m clv.shin_compare`
+([SHIN_P1.md](SHIN_P1.md)) re-runs Probe P1 with the Pinnacle close
+de-vigged by Shin's insider-trading method instead — same cells, same
+split, same criteria, only the transform changes. **No cell's verdict
+changes.** Shin shifts levels exactly as theory predicts (favourites up,
+longshots down; the calibration drifts from −2.4% to −3.1%), but every
+negative cell stays negative — if anything, backing longshots early looks
+worse under Shin. The multiplicative benchmark was not hiding a
+favourite–longshot exploit.
+
 ## Reading further
 
 - [METHODOLOGY.md](METHODOLOGY.md) — exact formulas, baseline specs, the

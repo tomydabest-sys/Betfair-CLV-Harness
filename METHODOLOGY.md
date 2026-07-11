@@ -274,3 +274,52 @@ the injection test (`tests/test_markets.py`), and double-run determinism.
 7. **Exchange legs are two seasons only**, with a handful of illiquid
    quotes excluded by a counted booksum rule — nothing there can exceed
    "suggestive".
+
+## 9. Shin de-vig benchmark (v3)
+
+`python -m clv.shin_compare` re-runs Probe P1 with the de-vigged Pinnacle
+close computed by **Shin's method** (the insider-trading formulation) instead
+of multiplicative, side by side. Results in [SHIN_P1.md](SHIN_P1.md); the
+committed v1/v2 results remain multiplicative everywhere.
+
+**Method.** With inverse quoted odds `q_i = 1/O_i` and booksum `B = Σq`,
+Shin probabilities are
+
+```
+p_i = [ sqrt(z² + 4 (1 − z) q_i² / B) − z ] / (2 (1 − z))
+```
+
+where the insider fraction `z` solves `Σ p_i = 1` (Shin 1993; Jullien &
+Salanié 1994 inversion). Solved by fixed-iteration bisection —
+deterministic, byte-identical. `z = 0` (fair odds) reduces to raw
+probabilities; against multiplicative de-vig, Shin moves the favourite's
+probability up and longshots' down (`p(q)` is convex through the origin
+with zero slope, so with the sum pinned there is a single crossing).
+Verified on all 5,150 closes: `z ∈ [0.0003, 0.0268]`, favourite up and
+longshot down on every market (gate SHG2), and the multiplicative arm
+reproduces the committed `results/hunt_probes.csv` cell for cell (SHG1).
+
+**Protocol.** Identical population, cells, dev/eval split, hypothesis rule
+and edge-candidate criteria as P1; the only change is the transform. The
+pre-registered question: does any cell's verdict change?
+
+**Finding: no.** No cell's hypothesis status or verdict differs. Shin moves
+the *levels* visibly — the whole-population calibration goes from −0.0237
+to −0.0308, and longshot cells become substantially more negative (e.g.
+back-A at odds >7: −0.0163 → −0.0859 eval), because Shin says longshot
+closing probabilities are lower than multiplicative pretends — but every
+cell that was negative stays negative. If anything, Shin says backing
+longshots at the early price is *worse* than the v1/v2 tables show. The
+favourite–longshot correction is real and visible, and it was not hiding an
+exploit: the v1/v2 multiplicative choice did not mask any P1 edge.
+
+**Known limitations (Shin benchmark).**
+
+1. **Shin's z is a model, not an observation.** The insider-trading
+   structure is one theory of where the vig sits; the "true" de-vig is
+   unidentifiable from prices alone. That is exactly why the comparison is
+   reported side by side instead of replacing the benchmark.
+2. **1X2 only.** The 2-way markets (O/U, AH) have a degenerate Shin
+   solution structure and thin margins; extending Shin there was not run.
+3. **close_EV levels under Shin are not comparable to v1/v2 tables** —
+   only within-file comparisons are meaningful.
