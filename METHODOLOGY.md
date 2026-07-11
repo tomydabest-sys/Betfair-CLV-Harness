@@ -323,3 +323,46 @@ exploit: the v1/v2 multiplicative choice did not mask any P1 edge.
    solution structure and thin margins; extending Shin there was not run.
 3. **close_EV levels under Shin are not comparable to v1/v2 tables** —
    only within-file comparisons are meaningful.
+
+## 10. Continuous drift regression (v3)
+
+`python -m clv.drift_regression` supplements the bucketed Probe P1 with a
+regression of `close_EV` on `log(O_taken)` over the same Baseline-0
+population and the same 2017-08-01 dev/eval split, with standard errors
+clustered on the same (season, ISO-week) blocks as the v2 bootstrap
+(Liang–Zeger sandwich, G/(G−1) factor, hand-verified in
+`tests/test_stats.py`). Results in
+[DRIFT_REGRESSION.md](DRIFT_REGRESSION.md); both probes are kept and
+reported together.
+
+**Pre-registered criteria** (fixed before the eval window was fit):
+hypothesis iff the dev slope's cluster-robust 95% CI excludes 0;
+confirmation requires eval slope of the same sign, eval CI excluding 0,
+|slope| ≥ 0.006 per unit log-odds (≈0.5% close_EV across the interquartile
+odds span), and n_eval ≥ 2,000. A confirmed slope is evidence of
+**structure in the drift, not an edge** — an edge still requires a positive
+close_EV region clearing the four v2 criteria.
+
+**Findings.** Under the multiplicative close the pooled dev slope's CI
+includes 0 — no hypothesis, agreeing with the bucketed P1 (0 of 15 cells).
+Under the Shin close a **negative slope is confirmed** (dev −0.0211, eval
+−0.0289, both CIs excluding 0): the longer the odds, the more the early
+price loses to the close. This is the favourite–longshot structure the
+binned probe could not resolve, visible only under a transform that does
+not flatten the margin by construction. The fitted eval lines stay below
+zero across the entire observed odds range under both transforms — the
+trend relocates the loss, it does not create a winning region.
+
+**Known limitations (drift regression).**
+
+1. **The confirmed trend is transform-dependent.** Under multiplicative
+   de-vig the slope is indistinguishable from zero; under Shin it is
+   clearly negative. What is identified is the *joint* statement "if Shin
+   is the right vig model, longshot early prices are worse than they
+   look" — the data cannot separate the drift's shape from the vig model.
+2. **Linearity in log-odds is an assumption.** The regression buys power
+   by imposing shape; a non-monotone pattern would be better seen by the
+   binned probe (which found none).
+3. **Pooling selections mixes composition.** Draw odds occupy a narrow
+   band, so the pooled slope partly reflects selection mix; per-selection
+   slopes are reported alongside as descriptive.

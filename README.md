@@ -121,6 +121,20 @@ negative cell stays negative — if anything, backing longshots early looks
 worse under Shin. The multiplicative benchmark was not hiding a
 favourite–longshot exploit.
 
+## Continuous drift regression (v3)
+
+`python -m clv.drift_regression`
+([DRIFT_REGRESSION.md](DRIFT_REGRESSION.md)) regresses `close_EV` on
+`log(odds)` over the Baseline-0 population with week-cluster-robust SEs —
+the smooth-trend test the binned P1 probe would dilute. Pre-registered
+criteria, same dev/eval split. Under the multiplicative close: no trend
+(agrees with P1). Under the Shin close: a **negative slope is confirmed**
+(eval −0.0289, CI [−0.0349, −0.0229]) — longshot early prices lose more to
+the close, the classic favourite–longshot structure. **Not an edge**: the
+fitted line stays below zero across the entire odds range under both
+transforms; the trend moves where the loss is deepest, it creates no
+winning region.
+
 ## Reading further
 
 - [METHODOLOGY.md](METHODOLOGY.md) — exact formulas, baseline specs, the

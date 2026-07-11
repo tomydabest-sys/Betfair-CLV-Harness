@@ -1,0 +1,17 @@
+transform,selection,window,n,clusters,intercept,slope,slope_se,slope_ci,hypothesis,verdict
+multiplicative,pooled,dev,5700,181,-0.0229,0.0025,0.0033,"[-0.0040, 0.0089]",no (dev CI includes 0),not pre-registered
+multiplicative,H,dev,1900,181,-0.022,0.0008,0.0048,"[-0.0086, 0.0102]",,
+multiplicative,D,dev,1900,181,0.0224,-0.0327,0.0079,"[-0.0481, -0.0173]",,
+multiplicative,A,dev,1900,181,-0.0251,0.007,0.0042,"[-0.0013, 0.0152]",,
+multiplicative,pooled,eval,9750,302,-0.0326,0.0054,0.003,"[-0.0004, 0.0113]",no (dev CI includes 0),not pre-registered
+multiplicative,H,eval,3250,302,-0.0348,0.0043,0.0034,"[-0.0025, 0.0110]",,
+multiplicative,D,eval,3250,302,0.0048,-0.018,0.0068,"[-0.0315, -0.0046]",,
+multiplicative,A,eval,3250,302,-0.0338,0.0062,0.0039,"[-0.0016, 0.0139]",,
+shin,pooled,dev,5700,181,0.0004,-0.0211,0.0033,"[-0.0275, -0.0146]","yes (dev slope -0.0211, CI excludes 0)",TREND CONFIRMED (not an edge -- see protocol item 5)
+shin,H,dev,1900,181,-0.0063,-0.0161,0.0048,"[-0.0255, -0.0067]",,
+shin,D,dev,1900,181,0.0535,-0.0595,0.0081,"[-0.0754, -0.0437]",,
+shin,A,dev,1900,181,0.0044,-0.0221,0.0042,"[-0.0303, -0.0140]",,
+shin,pooled,eval,9750,302,0.0012,-0.0289,0.0031,"[-0.0349, -0.0229]","yes (dev slope -0.0211, CI excludes 0)",TREND CONFIRMED (not an edge -- see protocol item 5)
+shin,H,eval,3250,302,-0.0111,-0.0223,0.0036,"[-0.0294, -0.0152]",,
+shin,D,eval,3250,302,0.0571,-0.0616,0.0071,"[-0.0756, -0.0476]",,
+shin,A,eval,3250,302,0.0073,-0.0357,0.004,"[-0.0435, -0.0279]",,
