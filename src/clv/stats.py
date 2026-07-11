@@ -76,3 +76,10 @@ def log_loss(probs: np.ndarray, outcome_idx: np.ndarray) -> float:
     """Multiclass log-loss; probs is (n, 3) for H/D/A, outcome_idx in {0,1,2}."""
     p = np.clip(np.asarray(probs, dtype=float), 1e-15, 1.0)
     return float(-np.mean(np.log(p[np.arange(len(outcome_idx)), outcome_idx])))
+
+
+def binary_log_loss(p: np.ndarray, y: np.ndarray) -> float:
+    """Binary log-loss for the 2-way markets; p = P(side 0), y = 1 if side 0 won."""
+    p = np.clip(np.asarray(p, dtype=float), 1e-15, 1.0 - 1e-15)
+    y = np.asarray(y, dtype=float)
+    return float(-np.mean(y * np.log(p) + (1.0 - y) * np.log(1.0 - p)))

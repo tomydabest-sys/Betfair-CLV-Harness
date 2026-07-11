@@ -83,6 +83,31 @@ from the frozen evaluation window.
 **Verdict: no actionable edge.** The instrument works; nothing tested clears
 it net of friction.
 
+## Markets extension (v3)
+
+The same protocol, run fresh (no 1X2 verdict reuse) on the two other
+Pinnacle markets in the same files — Over/Under 2.5 goals and Asian
+handicap (`python -m clv.markets_hunt`, results in
+[MARKETS_EXTENSION.md](MARKETS_EXTENSION.md)). These columns only exist from
+2019/20, so the extension pre-registers its own dev/eval split at
+2022-08-01; AH comparisons are restricted to the 1,541 matches whose
+handicap line did not move early→close (a moved line is a different bet),
+and AH probabilities are conditional on the bet being decided.
+
+- **Calibration passes in both markets** (O/U −3.0%, AH −2.1% mean close_EV
+  — the margin share, as expected), so the instrument transfers.
+- **Model ladder:** dev log-loss selects a partial blend (λ<1) in both
+  markets, but the blend **does not survive the frozen eval window** — eval
+  log-loss decreases monotonically toward the pure market. Same null as the
+  1X2 hunt, reached one step later.
+- **Drift probes:** zero of 18 pre-registered cells (8 O/U odds bands, 10 AH
+  line bands) had a positive dev mean; nothing reached the eval stage.
+- **Exchange probes:** the one "edge candidate" (O/U Under at Betfair
+  Exchange) exists only gross of commission and dies at 2% — the same
+  structural vig-free-exchange fact as the 1X2 hunt, not a bettable edge.
+
+**Verdict: no actionable edge in either market.**
+
 ## Reading further
 
 - [METHODOLOGY.md](METHODOLOGY.md) — exact formulas, baseline specs, the

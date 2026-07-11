@@ -1,0 +1,19 @@
+label,theta,commission,n_bets,flag,close_ev_mean,close_ev_ci_iid_lo,close_ev_ci_iid_hi,close_ev_ci_week_lo,close_ev_ci_week_hi,close_ev_loso_min,close_ev_loso_max,required_n,n_verdict,verdict_edge,market
+"OU P2 back both @ BFE, c=0",,0.0,1164,,-0.0083,-0.0095,-0.007,-0.0104,-0.0065,-0.0085,-0.0078,28795,insufficient to confirm an edge of the observed size,no,ou
+"OU P2 back O @ BFE, c=0",,0.0,582,,-0.025,-0.029,-0.021,-0.0295,-0.0204,-0.029,-0.0179,3135,insufficient to confirm an edge of the observed size,no,ou
+"OU P2 back U @ BFE, c=0",,0.0,582,,0.0085,0.0034,0.0136,0.002,0.015,0.0022,0.012,27104,insufficient to confirm an edge of the observed size,EDGE CANDIDATE gross-only (not executable; dies at c>=0.02),ou
+"OU P2 back both @ BFE, c=0.02",,0.02,1164,,-0.0181,-0.0193,-0.0169,-0.0202,-0.0163,-0.0183,-0.0177,5993,insufficient to confirm an edge of the observed size,no,ou
+"OU P2 back O @ BFE, c=0.02",,0.02,582,,-0.0332,-0.0372,-0.0293,-0.0376,-0.0287,-0.0368,-0.0269,1775,insufficient to confirm an edge of the observed size,no,ou
+"OU P2 back U @ BFE, c=0.02",,0.02,582,,-0.0029,-0.008,0.0021,-0.0094,0.0034,-0.0084,0.0001,227190,insufficient to confirm an edge of the observed size,no,ou
+"OU P2 back both @ BFE, c=0.06",,0.06,1164,,-0.0378,-0.0389,-0.0366,-0.0398,-0.0361,-0.038,-0.0374,1375,insufficient to confirm an edge of the observed size,no,ou
+"OU P2 back O @ BFE, c=0.06",,0.06,582,,-0.0497,-0.0535,-0.0458,-0.0539,-0.0453,-0.0523,-0.0451,794,insufficient to confirm an edge of the observed size,no,ou
+"OU P2 back U @ BFE, c=0.06",,0.06,582,,-0.0258,-0.0308,-0.021,-0.032,-0.0198,-0.0296,-0.0237,2941,insufficient to confirm an edge of the observed size,no,ou
+"AH P2 back both @ BFE, c=0",,0.0,694,,-0.0071,-0.0079,-0.0065,-0.0078,-0.0065,-0.0074,-0.0067,38749,insufficient to confirm an edge of the observed size,no,ah
+"AH P2 back H @ BFE, c=0",,0.0,347,,-0.0114,-0.0163,-0.0065,-0.0162,-0.0065,-0.0145,-0.0095,15170,insufficient to confirm an edge of the observed size,no,ah
+"AH P2 back A @ BFE, c=0",,0.0,347,,-0.0029,-0.0078,0.0022,-0.0078,0.0019,-0.0053,0.0012,240061,insufficient to confirm an edge of the observed size,no,ah
+"AH P2 back both @ BFE, c=0.02",,0.02,694,,-0.017,-0.0177,-0.0164,-0.0177,-0.0164,-0.0172,-0.0165,6807,insufficient to confirm an edge of the observed size,no,ah
+"AH P2 back H @ BFE, c=0.02",,0.02,347,,-0.0211,-0.026,-0.0164,-0.0259,-0.0164,-0.0242,-0.0193,4385,insufficient to confirm an edge of the observed size,no,ah
+"AH P2 back A @ BFE, c=0.02",,0.02,347,,-0.0128,-0.0176,-0.0078,-0.0176,-0.0081,-0.0152,-0.0088,11969,insufficient to confirm an edge of the observed size,no,ah
+"AH P2 back both @ BFE, c=0.06",,0.06,694,,-0.0367,-0.0374,-0.0361,-0.0374,-0.0362,-0.0369,-0.0363,1457,insufficient to confirm an edge of the observed size,no,ah
+"AH P2 back H @ BFE, c=0.06",,0.06,347,,-0.0407,-0.0454,-0.0361,-0.0453,-0.0361,-0.0437,-0.0388,1184,insufficient to confirm an edge of the observed size,no,ah
+"AH P2 back A @ BFE, c=0.06",,0.06,347,,-0.0327,-0.0374,-0.0278,-0.0373,-0.0281,-0.035,-0.0288,1836,insufficient to confirm an edge of the observed size,no,ah

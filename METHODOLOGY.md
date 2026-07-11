@@ -208,3 +208,69 @@ runs (seeded bootstrap, no wall-clock timestamps in generated output), a green
 test suite, documentation completeness, and network isolation (only
 `download.py` may import `requests`). `python -m clv.run` prints the full
 checklist and halts on any failure.
+
+## 8. Markets extension (v3): Over/Under 2.5 goals and Asian handicap
+
+`python -m clv.markets_hunt` re-runs the full measurement protocol — fresh,
+with no reuse of any EPL-1X2 verdict — on the two other Pinnacle markets in
+the same files. Results in [MARKETS_EXTENSION.md](MARKETS_EXTENSION.md).
+
+**Data.** Pinnacle O/U 2.5 (`P>2.5/P<2.5`, closing `PC>2.5/PC<2.5`) and
+Asian handicap (`AHh/AHCh` lines; `PAHH/PAHA`, closing `PCAHH/PCAHA`) exist
+only in the Max/Avg-era files (2019/20 onwards); the earlier files carry
+BetBrain aggregates with **no closing prices at all**, so CLV is unmeasurable
+before 2019/20. Populations: 2,478 O/U-complete matches (12 sporadic gaps and
+the 170-match Pinnacle tail excluded, counts pinned in `clv.verify`) and
+2,490 AH-complete matches. Exchange O/U and AH columns exist 2024/25 onwards.
+
+**Two-way de-vig.** `p_i = q_i / (q_x + q_y)`, same booksum guard as 3-way.
+For AH the pair prices a market with pushes: a fair price satisfies
+`p_win (O − 1) = p_lose`, so `1/O_fair = p_win / (p_win + p_lose)` — an
+identity that also holds for quarter lines when the win/lose masses are the
+stake-weighted mixtures over the two adjacent half lines. De-vigged AH
+probabilities (and therefore AH `close_EV`) are **conditional on the bet
+being decided**; unconditional EV has the same sign, scaled by `1 − p_push`.
+
+**Line moves.** The handicap line moves early→close in 949 of 2,490 matches
+(38%). A closing price on a moved line is a different bet, so every AH
+early-vs-close comparison is restricted to the 1,541 unchanged-line matches;
+the exclusion is counted, never silent. The O/U 2.5 line cannot move by
+construction.
+
+**Protocol.** Own dev/eval split at **2022-08-01** (the 1X2 split predates
+this data): dev = 2019/20–2021/22, eval = 2022/23 onwards, pre-registered
+before any evaluation-window number was computed. Same six pure walk-forward
+configs as the v2 hunt, market probabilities derived from the identical
+11×11 scoreline grid; market-blend grid on the best pure config; selection by
+development binary log-loss (AH: half-line matches, where the outcome is
+always decided). Value rule, θ grid, commission scenarios, drift probes
+(O/U by own-odds band; AH by early-line band — AH prices cluster near evens
+by construction), exchange probes, and the four edge-candidate criteria are
+all identical to the v2 hunt. Gates MG1–MG6 mirror G1-style load facts,
+de-vig sanity, the calibration range [−0.06, −0.005], the leakage tripwire,
+the injection test (`tests/test_markets.py`), and double-run determinism.
+
+**Known limitations (markets extension).**
+
+1. **Seven seasons, not fourteen.** ~2,480 (O/U) and 1,541 (AH) matches;
+   both windows are short and season-level stability reads are coarser than
+   in v1.
+2. **The dev window contains 2020/21**, the closed-stadium COVID season —
+   hypothesis formation saw an unrepresentative league.
+3. **AH `close_EV` is conditional on a decided bet.** Sign is unaffected;
+   magnitudes are slightly larger than unconditional EV (÷ (1 − p_push)).
+4. **The unchanged-line restriction is a selection effect.** Matches where
+   the line moved — i.e. where significant new information arrived — are
+   excluded by construction, so AH drift estimates describe the stable-line
+   subpopulation only.
+5. **The AH half-line ladder population is small** (255 dev / 325 eval;
+   157/198 where the close is comparable), and at half lines the line
+   absorbs nearly all information, so log-loss comparisons there are noisy —
+   the per-window AH tripwire was re-specified to pooled windows for exactly
+   this reason (disclosed in the report), and the bit-exact injection test
+   remains the primary lookahead gate.
+6. **Same snapshot timing as v1.** The "early" price is the Friday/Tuesday
+   collection; the bet-to-close horizon cannot be varied.
+7. **Exchange legs are two seasons only**, with a handful of illiquid
+   quotes excluded by a counted booksum rule — nothing there can exceed
+   "suggestive".

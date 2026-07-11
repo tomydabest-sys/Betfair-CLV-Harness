@@ -40,6 +40,37 @@ _BFE_MAP = {
     "bfec_a": "BFECA",
 }
 
+# Markets extension (v3): Pinnacle Over/Under 2.5 and Asian handicap columns.
+# These exist ONLY in the Max/Avg-era files (1920 onwards); the BbMx-era files
+# carry BetBrain aggregates with no closing prices at all, so CLV is
+# unmeasurable there and the old era is deliberately out of scope. Columns
+# absent in a season load as NaN (like the BFE 1X2 columns); presence per era
+# is asserted in _assert_market_columns / verified in clv.verify.
+_MKT_MAP = {
+    "pou_o": "P>2.5",       # Pinnacle Over 2.5, early
+    "pou_u": "P<2.5",       # Pinnacle Under 2.5, early
+    "pouc_o": "PC>2.5",     # Pinnacle Over 2.5, closing
+    "pouc_u": "PC<2.5",     # Pinnacle Under 2.5, closing
+    "ah_line": "AHh",       # Asian handicap line (home team), early
+    "ahc_line": "AHCh",     # Asian handicap line (home team), closing
+    "pah_h": "PAHH",        # Pinnacle AH home, early
+    "pah_a": "PAHA",        # Pinnacle AH away, early
+    "pahc_h": "PCAHH",      # Pinnacle AH home, closing
+    "pahc_a": "PCAHA",      # Pinnacle AH away, closing
+    "bfe_ou_o": "BFE>2.5",  # Betfair Exchange O/U + AH (2425+ only)
+    "bfe_ou_u": "BFE<2.5",
+    "bfec_ou_o": "BFEC>2.5",
+    "bfec_ou_u": "BFEC<2.5",
+    "bfe_ah_h": "BFEAHH",
+    "bfe_ah_a": "BFEAHA",
+    "bfec_ah_h": "BFECAHH",
+    "bfec_ah_a": "BFECAHA",
+}
+
+MARKET_ERA_SEASONS = ["1920", "2021", "2122", "2223", "2324", "2425", "2526"]
+POU_COLS = ["pou_o", "pou_u", "pouc_o", "pouc_u"]
+PAH_COLS = ["ah_line", "ahc_line", "pah_h", "pah_a", "pahc_h", "pahc_a"]
+
 PS_COLS = ["ps_h", "ps_d", "ps_a"]
 PSC_COLS = ["psc_h", "psc_d", "psc_a"]
 MAX_COLS = ["max_h", "max_d", "max_a"]
@@ -76,6 +107,9 @@ def _load_season(season: str) -> pd.DataFrame:
     for tidy, col in _BFE_MAP.items():
         # Betfair EXCHANGE columns (BFE*), 2425+ only. Never confuse with
         # BFH/BFD/BFA, which are the Betfair Sportsbook -- a different product.
+        out[tidy] = raw[col].astype(float) if col in raw.columns else float("nan")
+
+    for tidy, col in _MKT_MAP.items():
         out[tidy] = raw[col].astype(float) if col in raw.columns else float("nan")
 
     return out
@@ -124,4 +158,60 @@ def load_matches() -> pd.DataFrame:
         f"pinnacle_complete count {n_complete} outside 5150 +/- 10 -- HALT"
     )
 
+    _assert_market_columns(df)
+
     return df
+
+
+def _assert_market_columns(df: pd.DataFrame) -> None:
+    """Markets-extension (v3) structural assertions; violation HALTs.
+
+    Facts pinned (as of the 2026-07 snapshot): Pinnacle O/U 2.5 and AH columns
+    exist for the 7 Max/Avg-era seasons only; O/U has 12 sporadic null rows
+    outside the 2526 Pinnacle tail; AH nulls coincide exactly with the tail;
+    handicap lines are quarter-multiples; the line is unchanged early->close
+    for 1,541 of 2,490 AH-complete matches.
+    """
+    era = df["season"].isin(MARKET_ERA_SEASONS)
+
+    df["ou_complete"] = df[POU_COLS].notna().all(axis=1)
+    df["ah_complete"] = df[PAH_COLS].notna().all(axis=1)
+    df["ah_line_unchanged"] = df["ah_complete"] & (df["ah_line"] == df["ahc_line"])
+
+    for col in [c for c in _MKT_MAP if not c.startswith("bfe")]:
+        n_old = int(df.loc[~era, col].notna().sum())
+        assert n_old == 0, f"{col} present before 1920 ({n_old} rows) -- schema drift, HALT"
+
+    # Market completeness is a subset of Pinnacle 1X2 completeness.
+    assert not (df["ou_complete"] & ~df["pinnacle_complete"]).any(), (
+        "O/U-complete rows outside the Pinnacle-complete population -- HALT"
+    )
+    assert not (df["ah_complete"] & ~df["pinnacle_complete"]).any(), (
+        "AH-complete rows outside the Pinnacle-complete population -- HALT"
+    )
+
+    n_ou = int(df["ou_complete"].sum())
+    assert abs(n_ou - 2478) <= 10, f"ou_complete count {n_ou} outside 2478 +/- 10 -- HALT"
+    n_ah = int(df["ah_complete"].sum())
+    assert abs(n_ah - 2490) <= 10, f"ah_complete count {n_ah} outside 2490 +/- 10 -- HALT"
+
+    # O/U nulls outside the 2526 Pinnacle tail are sporadic and few (12 known).
+    sporadic = era & ~df["ou_complete"] & df["pinnacle_complete"]
+    assert int(sporadic.sum()) <= 25, (
+        f"{int(sporadic.sum())} sporadic O/U-null rows (expected ~12) -- schema drift, HALT"
+    )
+    # AH nulls coincide exactly with the Pinnacle tail (no sporadic AH gaps).
+    assert not (era & ~df["ah_complete"] & df["pinnacle_complete"]).any(), (
+        "AH nulls outside the 2526 Pinnacle tail -- HALT"
+    )
+
+    # Handicap lines: quarter-multiples in a sane range, both eras of the line.
+    for col in ["ah_line", "ahc_line"]:
+        lines = df.loc[df[col].notna(), col]
+        assert ((lines * 4) % 1 == 0).all(), f"{col} has non-quarter-multiple values -- HALT"
+        assert lines.abs().max() <= 5.0, f"{col} outside [-5, +5] -- HALT"
+
+    n_same = int(df["ah_line_unchanged"].sum())
+    assert abs(n_same - 1541) <= 20, (
+        f"AH line-unchanged count {n_same} outside 1541 +/- 20 -- HALT"
+    )

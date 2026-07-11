@@ -167,6 +167,93 @@ def run_verification() -> bool:
         teams |= set(f["HomeTeam"].dropna()) | set(f["AwayTeam"].dropna())
     check("distinct team names <= 40", len(teams) <= 40, f"count={len(teams)}")
 
+    # --- Markets extension (v3): Pinnacle O/U 2.5 + Asian handicap facts. ---
+    pou_cols = ["P>2.5", "P<2.5", "PC>2.5", "PC<2.5"]
+    pah_cols = ["AHh", "AHCh", "PAHH", "PAHA", "PCAHH", "PCAHA"]
+    mkt_ok = all(
+        all(c in frames[s].columns for c in pou_cols + pah_cols) for s in NEW_SEASONS
+    ) and not any(
+        any(c in frames[s].columns for c in pou_cols + pah_cols) for s in OLD_SEASONS
+    )
+    check("Pinnacle O/U + AH cols (incl. closing) 1920+ only", mkt_ok)
+
+    if mkt_ok:
+        # O/U nulls: 12 sporadic rows outside the 2526 Pinnacle tail.
+        sporadic = 0
+        for s in NEW_SEASONS:
+            f = frames[s]
+            ou_null = f[pou_cols].isna().any(axis=1)
+            if s == "2526":
+                ps_null = f[PINNACLE_COLS].isna().any(axis=1)
+                check(
+                    "2526 O/U + AH nulls coincide with the Pinnacle tail",
+                    bool((ou_null == ps_null).all())
+                    and bool((f[["PAHH", "PAHA", "PCAHH", "PCAHA"]].isna().any(axis=1) == ps_null).all()),
+                    f"OU nulls={int(ou_null.sum())}, PS nulls={int(ps_null.sum())}",
+                )
+            else:
+                sporadic += int(ou_null.sum())
+                n_ah = int(f[pah_cols].isna().any(axis=1).sum())
+                if n_ah:
+                    check(f"AH nulls in {s}", False, f"{n_ah} rows")
+        check("sporadic O/U nulls before 2526 == 12 (+/- 10)", abs(sporadic - 12) <= 10,
+              f"exact={sporadic}")
+
+        # 2-way booksums: Pinnacle pairs inside [1.00, 1.10].
+        allnew = pd.concat([frames[s] for s in NEW_SEASONS], ignore_index=True)
+        for name, (a, b) in {
+            "P O/U early": ("P>2.5", "P<2.5"), "P O/U close": ("PC>2.5", "PC<2.5"),
+            "P AH early": ("PAHH", "PAHA"), "P AH close": ("PCAHH", "PCAHA"),
+        }.items():
+            pair = allnew[[a, b]].dropna()
+            bs = 1 / pair[a] + 1 / pair[b]
+            check(
+                f"{name} booksum within [1.00, 1.10]",
+                bool(((bs >= 1.0) & (bs <= 1.10)).all()),
+                f"n={len(pair)}, [{bs.min():.4f}, {bs.max():.4f}]",
+            )
+
+        # AH lines: quarter-multiples; ~62% unchanged early->close.
+        lines = allnew[["AHh", "AHCh"]].dropna()
+        check(
+            "AH lines are quarter-multiples within [-5, +5]",
+            bool(((lines * 4) % 1 == 0).all().all())
+            and bool(lines.abs().max().max() <= 5.0),
+            f"range [{lines.min().min():g}, {lines.max().max():g}]",
+        )
+        ah_pair = allnew[pah_cols].dropna()
+        unchanged = int((ah_pair["AHh"] == ah_pair["AHCh"]).sum())
+        check(
+            "AH line unchanged early->close for 1541 rows (+/- 20)",
+            abs(unchanged - 1541) <= 20,
+            f"exact={unchanged} of {len(ah_pair)}",
+        )
+
+        # Exchange O/U + AH: 2425+ only; a handful of wide (illiquid) quotes.
+        bfe_mkt = ["BFE>2.5", "BFE<2.5", "BFEC>2.5", "BFEC<2.5",
+                   "BFEAHH", "BFEAHA", "BFECAHH", "BFECAHA"]
+        bfe_mkt_ok = all(
+            all(c in frames[s].columns for c in bfe_mkt) for s in BFE_SEASONS
+        ) and not any(
+            any(c in frames[s].columns for c in bfe_mkt)
+            for s in SEASONS if s not in BFE_SEASONS
+        )
+        check("BFE O/U + AH cols present 2425 & 2526 only", bfe_mkt_ok)
+        if bfe_mkt_ok:
+            both = pd.concat([frames[s] for s in BFE_SEASONS], ignore_index=True)
+            for name, (a, b), expected in [
+                ("BFE O/U early", ("BFE>2.5", "BFE<2.5"), 2),
+                ("BFE AH early", ("BFEAHH", "BFEAHA"), 5),
+            ]:
+                pair = both[[a, b]].dropna()
+                bs = 1 / pair[a] + 1 / pair[b]
+                n_out = int(((bs < 1.0) | (bs > 1.15)).sum())
+                check(
+                    f"{name} booksum outliers (>1.15) == {expected} (+/- 10)",
+                    abs(n_out - expected) <= 10,
+                    f"n={len(pair)}, outliers={n_out}, max={bs.max():.4f}",
+                )
+
     # --- Odds-collection timing statement in notes.txt.
     notes = notes_path().read_text(encoding="utf-8", errors="replace").lower()
     timing_ok = "friday afternoons" in notes and "tuesday afternoons" in notes
