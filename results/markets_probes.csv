@@ -1,0 +1,19 @@
+probe,n_dev,dev_close_ev,hypothesis,n_eval,eval_close_ev,eval_ci_week_lo,eval_ci_week_hi,eval_loso_min,eval_beat_close,flag,verdict_edge,market
+"OU back O @ P early, odds (1.01, 1.6]",203,-0.03,no,424,-0.0402,-0.0441,-0.0363,-0.0423,0.4222,,not pre-registered,ou
+"OU back O @ P early, odds (1.6, 1.9]",435,-0.0334,no,574,-0.0414,-0.0458,-0.0371,-0.0452,0.392,,not pre-registered,ou
+"OU back O @ P early, odds (1.9, 2.3]",397,-0.0351,no,314,-0.0368,-0.0432,-0.0306,-0.0399,0.4172,,not pre-registered,ou
+"OU back O @ P early, odds (2.3, 1000]",105,-0.0147,no,26,-0.0484,,,-0.0551,0.3462,INSUFFICIENT_N,not pre-registered,ou
+"OU back U @ P early, odds (1.01, 1.6]",33,-0.0307,no,5,-0.0255,,,-0.036,0.6,INSUFFICIENT_N,not pre-registered,ou
+"OU back U @ P early, odds (1.6, 1.9]",331,-0.022,no,241,-0.0214,-0.0269,-0.0156,-0.0236,0.4979,,not pre-registered,ou
+"OU back U @ P early, odds (1.9, 2.3]",455,-0.0186,no,551,-0.0197,-0.0252,-0.0142,-0.0211,0.5318,,not pre-registered,ou
+"OU back U @ P early, odds (2.3, 1000]",321,-0.03,no,541,-0.0317,-0.0377,-0.0256,-0.0357,0.475,,not pre-registered,ou
+"AH back H @ P early, line (-99, -1.5]",67,-0.0289,no,91,-0.0241,-0.0354,-0.0131,-0.0258,0.4505,,not pre-registered,ah
+"AH back H @ P early, line (-1.5, -0.75]",144,-0.0212,no,172,-0.0211,-0.0286,-0.0137,-0.024,0.4477,,not pre-registered,ah
+"AH back H @ P early, line (-0.75, -0.25]",201,-0.0123,no,201,-0.0221,-0.0284,-0.0158,-0.0269,0.4129,,not pre-registered,ah
+"AH back H @ P early, line (-0.25, 0.25]",158,-0.0244,no,191,-0.0229,-0.0299,-0.0156,-0.0264,0.4293,,not pre-registered,ah
+"AH back H @ P early, line (0.25, 99]",132,-0.018,no,184,-0.0208,-0.0278,-0.0137,-0.0221,0.4565,,not pre-registered,ah
+"AH back A @ P early, line (-99, -1.5]",67,-0.0141,no,91,-0.0268,-0.0376,-0.0155,-0.0283,0.4615,,not pre-registered,ah
+"AH back A @ P early, line (-1.5, -0.75]",144,-0.0163,no,172,-0.0239,-0.0311,-0.0163,-0.028,0.4477,,not pre-registered,ah
+"AH back A @ P early, line (-0.75, -0.25]",201,-0.026,no,201,-0.0223,-0.0286,-0.0161,-0.026,0.4478,,not pre-registered,ah
+"AH back A @ P early, line (-0.25, 0.25]",158,-0.0134,no,191,-0.0216,-0.0291,-0.0144,-0.0235,0.4503,,not pre-registered,ah
+"AH back A @ P early, line (0.25, 99]",132,-0.0206,no,184,-0.0247,-0.0317,-0.0174,-0.0263,0.4511,,not pre-registered,ah

@@ -142,9 +142,13 @@ def predict(df: pd.DataFrame, config: ModelConfig, targets: pd.DataFrame | None 
                 p_d = (1 - lam) * p_d + lam * float(m_d)
                 p_a = (1 - lam) * p_a + lam * float(m_a)
 
-            records.append((row.match_id, p_h, p_d, p_a))
+            records.append((row.match_id, p_h, p_d, p_a, lam_h, lam_a))
 
-    return pd.DataFrame(records, columns=["match_id", "p_h", "p_d", "p_a"])
+    # lam_h/lam_a are the PRE-blend Poisson rates; the markets extension (v3)
+    # derives O/U and AH probabilities from them via the same 11x11 grid.
+    return pd.DataFrame(
+        records, columns=["match_id", "p_h", "p_d", "p_a", "lam_h", "lam_a"]
+    )
 
 
 def blend_predictions(preds: pd.DataFrame, df: pd.DataFrame, blend: float) -> pd.DataFrame:

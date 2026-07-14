@@ -208,3 +208,161 @@ runs (seeded bootstrap, no wall-clock timestamps in generated output), a green
 test suite, documentation completeness, and network isolation (only
 `download.py` may import `requests`). `python -m clv.run` prints the full
 checklist and halts on any failure.
+
+## 8. Markets extension (v3): Over/Under 2.5 goals and Asian handicap
+
+`python -m clv.markets_hunt` re-runs the full measurement protocol — fresh,
+with no reuse of any EPL-1X2 verdict — on the two other Pinnacle markets in
+the same files. Results in [MARKETS_EXTENSION.md](MARKETS_EXTENSION.md).
+
+**Data.** Pinnacle O/U 2.5 (`P>2.5/P<2.5`, closing `PC>2.5/PC<2.5`) and
+Asian handicap (`AHh/AHCh` lines; `PAHH/PAHA`, closing `PCAHH/PCAHA`) exist
+only in the Max/Avg-era files (2019/20 onwards); the earlier files carry
+BetBrain aggregates with **no closing prices at all**, so CLV is unmeasurable
+before 2019/20. Populations: 2,478 O/U-complete matches (12 sporadic gaps and
+the 170-match Pinnacle tail excluded, counts pinned in `clv.verify`) and
+2,490 AH-complete matches. Exchange O/U and AH columns exist 2024/25 onwards.
+
+**Two-way de-vig.** `p_i = q_i / (q_x + q_y)`, same booksum guard as 3-way.
+For AH the pair prices a market with pushes: a fair price satisfies
+`p_win (O − 1) = p_lose`, so `1/O_fair = p_win / (p_win + p_lose)` — an
+identity that also holds for quarter lines when the win/lose masses are the
+stake-weighted mixtures over the two adjacent half lines. De-vigged AH
+probabilities (and therefore AH `close_EV`) are **conditional on the bet
+being decided**; unconditional EV has the same sign, scaled by `1 − p_push`.
+
+**Line moves.** The handicap line moves early→close in 949 of 2,490 matches
+(38%). A closing price on a moved line is a different bet, so every AH
+early-vs-close comparison is restricted to the 1,541 unchanged-line matches;
+the exclusion is counted, never silent. The O/U 2.5 line cannot move by
+construction.
+
+**Protocol.** Own dev/eval split at **2022-08-01** (the 1X2 split predates
+this data): dev = 2019/20–2021/22, eval = 2022/23 onwards, pre-registered
+before any evaluation-window number was computed. Same six pure walk-forward
+configs as the v2 hunt, market probabilities derived from the identical
+11×11 scoreline grid; market-blend grid on the best pure config; selection by
+development binary log-loss (AH: half-line matches, where the outcome is
+always decided). Value rule, θ grid, commission scenarios, drift probes
+(O/U by own-odds band; AH by early-line band — AH prices cluster near evens
+by construction), exchange probes, and the four edge-candidate criteria are
+all identical to the v2 hunt. Gates MG1–MG6 mirror G1-style load facts,
+de-vig sanity, the calibration range [−0.06, −0.005], the leakage tripwire,
+the injection test (`tests/test_markets.py`), and double-run determinism.
+
+**Known limitations (markets extension).**
+
+1. **Seven seasons, not fourteen.** ~2,480 (O/U) and 1,541 (AH) matches;
+   both windows are short and season-level stability reads are coarser than
+   in v1.
+2. **The dev window contains 2020/21**, the closed-stadium COVID season —
+   hypothesis formation saw an unrepresentative league.
+3. **AH `close_EV` is conditional on a decided bet.** Sign is unaffected;
+   magnitudes are slightly larger than unconditional EV (÷ (1 − p_push)).
+4. **The unchanged-line restriction is a selection effect.** Matches where
+   the line moved — i.e. where significant new information arrived — are
+   excluded by construction, so AH drift estimates describe the stable-line
+   subpopulation only.
+5. **The AH half-line ladder population is small** (255 dev / 325 eval;
+   157/198 where the close is comparable), and at half lines the line
+   absorbs nearly all information, so log-loss comparisons there are noisy —
+   the per-window AH tripwire was re-specified to pooled windows for exactly
+   this reason (disclosed in the report), and the bit-exact injection test
+   remains the primary lookahead gate.
+6. **Same snapshot timing as v1.** The "early" price is the Friday/Tuesday
+   collection; the bet-to-close horizon cannot be varied.
+7. **Exchange legs are two seasons only**, with a handful of illiquid
+   quotes excluded by a counted booksum rule — nothing there can exceed
+   "suggestive".
+
+## 9. Shin de-vig benchmark (v3)
+
+`python -m clv.shin_compare` re-runs Probe P1 with the de-vigged Pinnacle
+close computed by **Shin's method** (the insider-trading formulation) instead
+of multiplicative, side by side. Results in [SHIN_P1.md](SHIN_P1.md); the
+committed v1/v2 results remain multiplicative everywhere.
+
+**Method.** With inverse quoted odds `q_i = 1/O_i` and booksum `B = Σq`,
+Shin probabilities are
+
+```
+p_i = [ sqrt(z² + 4 (1 − z) q_i² / B) − z ] / (2 (1 − z))
+```
+
+where the insider fraction `z` solves `Σ p_i = 1` (Shin 1993; Jullien &
+Salanié 1994 inversion). Solved by fixed-iteration bisection —
+deterministic, byte-identical. `z = 0` (fair odds) reduces to raw
+probabilities; against multiplicative de-vig, Shin moves the favourite's
+probability up and longshots' down (`p(q)` is convex through the origin
+with zero slope, so with the sum pinned there is a single crossing).
+Verified on all 5,150 closes: `z ∈ [0.0003, 0.0268]`, favourite up and
+longshot down on every market (gate SHG2), and the multiplicative arm
+reproduces the committed `results/hunt_probes.csv` cell for cell (SHG1).
+
+**Protocol.** Identical population, cells, dev/eval split, hypothesis rule
+and edge-candidate criteria as P1; the only change is the transform. The
+pre-registered question: does any cell's verdict change?
+
+**Finding: no.** No cell's hypothesis status or verdict differs. Shin moves
+the *levels* visibly — the whole-population calibration goes from −0.0237
+to −0.0308, and longshot cells become substantially more negative (e.g.
+back-A at odds >7: −0.0163 → −0.0859 eval), because Shin says longshot
+closing probabilities are lower than multiplicative pretends — but every
+cell that was negative stays negative. If anything, Shin says backing
+longshots at the early price is *worse* than the v1/v2 tables show. The
+favourite–longshot correction is real and visible, and it was not hiding an
+exploit: the v1/v2 multiplicative choice did not mask any P1 edge.
+
+**Known limitations (Shin benchmark).**
+
+1. **Shin's z is a model, not an observation.** The insider-trading
+   structure is one theory of where the vig sits; the "true" de-vig is
+   unidentifiable from prices alone. That is exactly why the comparison is
+   reported side by side instead of replacing the benchmark.
+2. **1X2 only.** The 2-way markets (O/U, AH) have a degenerate Shin
+   solution structure and thin margins; extending Shin there was not run.
+3. **close_EV levels under Shin are not comparable to v1/v2 tables** —
+   only within-file comparisons are meaningful.
+
+## 10. Continuous drift regression (v3)
+
+`python -m clv.drift_regression` supplements the bucketed Probe P1 with a
+regression of `close_EV` on `log(O_taken)` over the same Baseline-0
+population and the same 2017-08-01 dev/eval split, with standard errors
+clustered on the same (season, ISO-week) blocks as the v2 bootstrap
+(Liang–Zeger sandwich, G/(G−1) factor, hand-verified in
+`tests/test_stats.py`). Results in
+[DRIFT_REGRESSION.md](DRIFT_REGRESSION.md); both probes are kept and
+reported together.
+
+**Pre-registered criteria** (fixed before the eval window was fit):
+hypothesis iff the dev slope's cluster-robust 95% CI excludes 0;
+confirmation requires eval slope of the same sign, eval CI excluding 0,
+|slope| ≥ 0.006 per unit log-odds (≈0.5% close_EV across the interquartile
+odds span), and n_eval ≥ 2,000. A confirmed slope is evidence of
+**structure in the drift, not an edge** — an edge still requires a positive
+close_EV region clearing the four v2 criteria.
+
+**Findings.** Under the multiplicative close the pooled dev slope's CI
+includes 0 — no hypothesis, agreeing with the bucketed P1 (0 of 15 cells).
+Under the Shin close a **negative slope is confirmed** (dev −0.0211, eval
+−0.0289, both CIs excluding 0): the longer the odds, the more the early
+price loses to the close. This is the favourite–longshot structure the
+binned probe could not resolve, visible only under a transform that does
+not flatten the margin by construction. The fitted eval lines stay below
+zero across the entire observed odds range under both transforms — the
+trend relocates the loss, it does not create a winning region.
+
+**Known limitations (drift regression).**
+
+1. **The confirmed trend is transform-dependent.** Under multiplicative
+   de-vig the slope is indistinguishable from zero; under Shin it is
+   clearly negative. What is identified is the *joint* statement "if Shin
+   is the right vig model, longshot early prices are worse than they
+   look" — the data cannot separate the drift's shape from the vig model.
+2. **Linearity in log-odds is an assumption.** The regression buys power
+   by imposing shape; a non-monotone pattern would be better seen by the
+   binned probe (which found none).
+3. **Pooling selections mixes composition.** Draw odds occupy a narrow
+   band, so the pooled slope partly reflects selection mix; per-selection
+   slopes are reported alongside as descriptive.

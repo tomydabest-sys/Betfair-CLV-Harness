@@ -83,6 +83,58 @@ from the frozen evaluation window.
 **Verdict: no actionable edge.** The instrument works; nothing tested clears
 it net of friction.
 
+## Markets extension (v3)
+
+The same protocol, run fresh (no 1X2 verdict reuse) on the two other
+Pinnacle markets in the same files — Over/Under 2.5 goals and Asian
+handicap (`python -m clv.markets_hunt`, results in
+[MARKETS_EXTENSION.md](MARKETS_EXTENSION.md)). These columns only exist from
+2019/20, so the extension pre-registers its own dev/eval split at
+2022-08-01; AH comparisons are restricted to the 1,541 matches whose
+handicap line did not move early→close (a moved line is a different bet),
+and AH probabilities are conditional on the bet being decided.
+
+- **Calibration passes in both markets** (O/U −3.0%, AH −2.1% mean close_EV
+  — the margin share, as expected), so the instrument transfers.
+- **Model ladder:** dev log-loss selects a partial blend (λ<1) in both
+  markets, but the blend **does not survive the frozen eval window** — eval
+  log-loss decreases monotonically toward the pure market. Same null as the
+  1X2 hunt, reached one step later.
+- **Drift probes:** zero of 18 pre-registered cells (8 O/U odds bands, 10 AH
+  line bands) had a positive dev mean; nothing reached the eval stage.
+- **Exchange probes:** the one "edge candidate" (O/U Under at Betfair
+  Exchange) exists only gross of commission and dies at 2% — the same
+  structural vig-free-exchange fact as the 1X2 hunt, not a bettable edge.
+
+**Verdict: no actionable edge in either market.**
+
+## Shin de-vig benchmark (v3)
+
+METHODOLOGY limitation 2 flagged that multiplicative de-vig doesn't correct
+favourite–longshot bias. `python -m clv.shin_compare`
+([SHIN_P1.md](SHIN_P1.md)) re-runs Probe P1 with the Pinnacle close
+de-vigged by Shin's insider-trading method instead — same cells, same
+split, same criteria, only the transform changes. **No cell's verdict
+changes.** Shin shifts levels exactly as theory predicts (favourites up,
+longshots down; the calibration drifts from −2.4% to −3.1%), but every
+negative cell stays negative — if anything, backing longshots early looks
+worse under Shin. The multiplicative benchmark was not hiding a
+favourite–longshot exploit.
+
+## Continuous drift regression (v3)
+
+`python -m clv.drift_regression`
+([DRIFT_REGRESSION.md](DRIFT_REGRESSION.md)) regresses `close_EV` on
+`log(odds)` over the Baseline-0 population with week-cluster-robust SEs —
+the smooth-trend test the binned P1 probe would dilute. Pre-registered
+criteria, same dev/eval split. Under the multiplicative close: no trend
+(agrees with P1). Under the Shin close: a **negative slope is confirmed**
+(eval −0.0289, CI [−0.0349, −0.0229]) — longshot early prices lose more to
+the close, the classic favourite–longshot structure. **Not an edge**: the
+fitted line stays below zero across the entire odds range under both
+transforms; the trend moves where the loss is deepest, it creates no
+winning region.
+
 ## Reading further
 
 - [METHODOLOGY.md](METHODOLOGY.md) — exact formulas, baseline specs, the
@@ -94,9 +146,20 @@ it net of friction.
 ## Repository layout
 
 ```
-src/clv/          download, load, devig, metrics, baselines, stats, report, run, verify
-tests/            pytest suite incl. the no-lookahead gate (G6)
-data/raw/         downloaded CSVs (gitignored; rebuilt by clv.download)
-results/          generated CSV tables (committed)
-RESULTS.md        generated report (committed)
+src/clv/               download, load, devig, metrics, baselines, models, stats,
+                       report, run, verify, hunt (v2),
+                       markets, markets_hunt, shin_compare, drift_regression (v3)
+tests/                 pytest suite incl. the no-lookahead gates (G6/HG3/MG5)
+data/raw/              downloaded CSVs (gitignored; rebuilt by clv.download)
+results/               generated CSV tables (committed)
+RESULTS.md             generated v1 report (committed)
+HUNT.md                generated v2 edge-hunt report
+MARKETS_EXTENSION.md   generated v3 O/U 2.5 + Asian handicap report
+SHIN_P1.md             generated v3 Shin-vs-multiplicative comparison
+DRIFT_REGRESSION.md    generated v3 continuous drift regression
+PROPOSALS.md           ranked candidate extensions (hypotheses only, none executed)
 ```
+
+Every generated report is produced by its own `python -m clv.<module>`
+command, checks byte-identical output across two consecutive in-process
+runs, and is never hand-edited.

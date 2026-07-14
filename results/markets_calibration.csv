@@ -1,0 +1,6 @@
+label,theta,commission,n_bets,flag,close_ev_mean,close_ev_ci_iid_lo,close_ev_ci_iid_hi,close_ev_ci_week_lo,close_ev_ci_week_hi,close_ev_loso_min,close_ev_loso_max,beat_close_rate,beat_close_n,required_n,n_verdict,market
+Over/Under 2.5 goals: both sides @ P early,,,4956,,-0.0302,-0.0306,-0.0297,-0.0308,-0.0295,-0.0309,-0.0294,0.4661,4956,2156,sufficient to confirm an edge of the observed size,ou
+Asian handicap: both sides @ P early,,,3082,,-0.0212,-0.0214,-0.021,-0.0215,-0.0208,-0.0216,-0.0207,0.4536,3082,4378,insufficient to confirm an edge of the observed size,ah
+  integer lines only,,,728,,-0.0212,-0.0216,-0.0208,-0.0217,-0.0207,-0.0216,-0.0206,0.456,728,4364,insufficient to confirm an edge of the observed size,ah
+  quarter lines only,,,1606,,-0.0211,-0.0213,-0.0208,-0.0215,-0.0207,-0.0215,-0.0206,0.4558,1606,4415,insufficient to confirm an edge of the observed size,ah
+  half lines only,,,748,,-0.0213,-0.0217,-0.0209,-0.0218,-0.0209,-0.0219,-0.0209,0.4465,748,4314,insufficient to confirm an edge of the observed size,ah

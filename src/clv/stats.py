@@ -76,3 +76,50 @@ def log_loss(probs: np.ndarray, outcome_idx: np.ndarray) -> float:
     """Multiclass log-loss; probs is (n, 3) for H/D/A, outcome_idx in {0,1,2}."""
     p = np.clip(np.asarray(probs, dtype=float), 1e-15, 1.0)
     return float(-np.mean(np.log(p[np.arange(len(outcome_idx)), outcome_idx])))
+
+
+def binary_log_loss(p: np.ndarray, y: np.ndarray) -> float:
+    """Binary log-loss for the 2-way markets; p = P(side 0), y = 1 if side 0 won."""
+    p = np.clip(np.asarray(p, dtype=float), 1e-15, 1.0 - 1e-15)
+    y = np.asarray(y, dtype=float)
+    return float(-np.mean(y * np.log(p) + (1.0 - y) * np.log(1.0 - p)))
+
+
+_Z_975 = 1.959963984540054  # standard normal 97.5% quantile
+
+
+def ols_cluster(y, X, clusters):
+    """OLS with Liang-Zeger cluster-robust standard errors (v3).
+
+    Sandwich covariance ``(X'X)^-1 [sum_g (X_g' e_g)(X_g' e_g)'] (X'X)^-1``
+    with the G/(G-1) small-sample factor. 95% CIs use the normal quantile --
+    appropriate here, where clusters are fixture weeks and G is in the
+    hundreds. Fully deterministic (no resampling).
+
+    Returns a dict with beta, se, ci_lo, ci_hi (arrays over columns of X),
+    n and n_clusters.
+    """
+    X = np.asarray(X, dtype=float)
+    y = np.asarray(y, dtype=float)
+    labels = pd.factorize(np.asarray(clusters))[0]
+    n_clusters = int(labels.max()) + 1
+
+    xtx_inv = np.linalg.inv(X.T @ X)
+    beta = xtx_inv @ (X.T @ y)
+    resid = y - X @ beta
+
+    scores = X * resid[:, None]
+    cluster_sums = np.zeros((n_clusters, X.shape[1]))
+    np.add.at(cluster_sums, labels, scores)
+    meat = cluster_sums.T @ cluster_sums
+    cov = xtx_inv @ meat @ xtx_inv * (n_clusters / (n_clusters - 1))
+    se = np.sqrt(np.diag(cov))
+
+    return {
+        "beta": beta,
+        "se": se,
+        "ci_lo": beta - _Z_975 * se,
+        "ci_hi": beta + _Z_975 * se,
+        "n": len(y),
+        "n_clusters": n_clusters,
+    }
